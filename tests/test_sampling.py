@@ -31,6 +31,8 @@ assert 0.55 < c[0] / 3000 < 0.70, "relative odds should stay 0.5:0.3"
 # 2. A top_p below the best token's own mass keeps only that token.
 assert set(draw(temperature=1.0, top_p=0.4)) == {0}
 
+assert set(draw(temperature=1.0, top_p=0.0)) == {0}, "top_p=0 keeps the best token"
+
 # 3. top_p=1.0 disables truncation: every token can appear.
 assert set(draw(temperature=1.0, top_p=1.0)) == {0, 1, 2}
 
