@@ -68,6 +68,7 @@ python demo.py --task order --mode free     # watch it break without the mask
 python benchmark.py             # reproduces the table above
 python tests/test_json.py       # unit tests
 python tests/test_equivalence.py
+python tests/test_sampling.py     # sampler: top-p nucleus, grammar mask, greedy
 ```
 
 ## How the mask works
