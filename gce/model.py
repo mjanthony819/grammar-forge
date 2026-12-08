@@ -143,8 +143,11 @@ def sample_next(
     if top_p < 1.0:
         order = np.argsort(probs)[::-1]
         cum = np.cumsum(probs[order])
-        keep = cum <= top_p
-        keep[0] = True  # always keep the most likely token
+        # Nucleus = smallest prefix whose mass reaches top_p, so the token
+        # that crosses the threshold stays in. Keep a token while the mass
+        # before it is still below top_p (this also always keeps the first).
+        keep = (cum - probs[order]) < top_p
+        keep[0] = True  # top_p <= 0 still keeps the best token
         probs = probs[order] * keep
         if probs.sum() == 0:
             probs = np.ones_like(probs)
