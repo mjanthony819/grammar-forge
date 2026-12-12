@@ -36,7 +36,7 @@ class GenerationResult:
     n_tokens: int
     seconds: float
     constrained: bool
-    stopped_by: str  # "grammar-complete" | "eos" | "length"
+    stopped_by: str  # "grammar-complete" | "eos" | "length" | "grammar-dead-end"
     mask_cache_size: int = 0
     per_token_ms: float = 0.0
 
@@ -86,12 +86,16 @@ class GrammarConstrainedDecoder:
         for _ in range(max_new_tokens):
             allowed = None
             if parser is not None:
-                if parser.accepts():
-                    stopped_by = "grammar-complete"
-                    break
                 allowed = set(self.masker.allowed_ids(parser))
                 if not allowed:
                     stopped_by = "grammar-dead-end"
+                    break
+                # Stop early only when the document is complete AND nothing
+                # can extend it. A completed number can still grow ("1" ->
+                # "12"), so there EOS has to compete with the continuations
+                # instead of ending the document at the first digit.
+                if allowed == {llm.eos_token_id}:
+                    stopped_by = "grammar-complete"
                     break
             next_id = sample_next(
                 logits, rng, temperature=temperature, top_p=top_p, allowed=allowed
