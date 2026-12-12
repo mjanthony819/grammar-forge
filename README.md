@@ -69,6 +69,7 @@ python benchmark.py             # reproduces the table above
 python tests/test_json.py       # unit tests
 python tests/test_equivalence.py
 python tests/test_sampling.py     # sampler: top-p nucleus, grammar mask, greedy
+python tests/test_engine.py       # sample loop: when generation stops
 ```
 
 ## How the mask works
